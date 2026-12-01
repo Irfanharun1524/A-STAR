@@ -5,7 +5,7 @@
 <p>To ImplementA * Search algorithm for a Graph using Python 3.</p>
 <H3>Algorithm:</H3>
 
-``````
+
 // A* Search Algorithm
 1.  Initialize the open list
 2.  Initialize the closed list
@@ -24,7 +24,7 @@
     d) for each successor
         i) if successor is the goal, stop search
         
-        ii) else, compute both g and h for successor
+   ii) else, compute both g and h for successor
           successor.g = q.g + distance between 
                               successor and q
           successor.h = distance from goal to 
@@ -33,22 +33,21 @@
           Manhattan, Diagonal and Euclidean 
           Heuristics)
           
-          successor.f = successor.g + successor.h
-
-        iii) if a node with the same position as 
-            successor is in the OPEN list which has a 
+ successor.f = successor.g + successor.h
+ iii) if a node with the same position as 
+     successor is in the OPEN list which has a 
            lower f than successor, skip this successor
 
-        iV) if a node with the same position as 
+iV) if a node with the same position as 
             successor  is in the CLOSED list which has
             a lower f than successor, skip this successor
             otherwise, add  the node to the open list
      end (for loop)
   
-    e) push q on the closed list
+e) push q on the closed list
     end (while loop)
 
-``````
+
 
 <hr>
 <h2>Sample Graph I</h2>
@@ -115,5 +114,139 @@ D 1 <br>
 G 0 <br>
 <hr>
 <h2>Sample Output</h2>
-<hr>
+
 Path found: ['A', 'E', 'D', 'G']
+<hr>
+
+***MY_CODE:***
+```
+from collections import defaultdict
+
+# Dictionary to store heuristic values
+H_dist = {}
+
+# Graph
+Graph_nodes = defaultdict(list)
+
+
+def get_neighbors(node):
+    """Returns the neighbors of the given node."""
+    return Graph_nodes.get(node, [])
+
+
+def heuristic(node):
+    """Returns the heuristic value of the node."""
+    return H_dist[node]
+
+
+def aStarAlgo(start_node, stop_node):
+
+    # Open set contains nodes to be explored
+    open_set = {start_node}
+
+    # Closed set contains explored nodes
+    closed_set = set()
+
+    # Cost from start node
+    g = {}
+    g[start_node] = 0
+
+    # Parent dictionary
+    parents = {}
+    parents[start_node] = start_node
+
+    while open_set:
+
+        # Find node with minimum f(n)=g(n)+h(n)
+        n = None
+
+        for v in open_set:
+            if n is None or g[v] + heuristic(v) < g[n] + heuristic(n):
+                n = v
+
+        if n is None:
+            print("Path does not exist!")
+            return None
+
+        # Goal reached
+        if n == stop_node:
+            path = []
+
+            while parents[n] != n:
+                path.append(n)
+                n = parents[n]
+
+            path.append(start_node)
+            path.reverse()
+
+            print("\nShortest Path:", " -> ".join(path))
+            print("Total Cost:", g[stop_node])
+            return path
+
+        # Explore neighbors
+        for (m, weight) in get_neighbors(n):
+
+            if m not in open_set and m not in closed_set:
+                open_set.add(m)
+                parents[m] = n
+                g[m] = g[n] + weight
+
+            else:
+                if g[m] > g[n] + weight:
+                    g[m] = g[n] + weight
+                    parents[m] = n
+
+                    if m in closed_set:
+                        closed_set.remove(m)
+                        open_set.add(m)
+
+        open_set.remove(n)
+        closed_set.add(n)
+
+    print("Path does not exist!")
+    return None
+
+
+# ---------------------- INPUT ----------------------
+
+n, e = map(int, input("Enter number of nodes and edges: ").split())
+
+print("\nEnter the edges (u v cost):")
+for i in range(e):
+    u, v, cost = input().split()
+    cost = float(cost)
+
+    Graph_nodes[u].append((v, cost))
+    Graph_nodes[v].append((u, cost))      # Undirected graph
+
+print("\nEnter heuristic values (node heuristic):")
+for i in range(n):
+    node, h = input().split()
+    H_dist[node] = float(h)
+
+print("\nGraph")
+for node in Graph_nodes:
+    print(node, ":", Graph_nodes[node])
+
+print("\nHeuristic Values")
+for node in H_dist:
+    print(node, ":", H_dist[node])
+
+start = input("\nEnter Start Node: ")
+goal = input("Enter Goal Node: ")
+
+aStarAlgo(start, goal)
+
+```
+***OUTPUT:***
+
+<img width="585" height="665" alt="Screenshot 2026-12-01 104319" src="https://github.com/user-attachments/assets/8b63eac9-4809-4670-8612-a5d659456bdf" />
+
+
+***RESULT:***
+
+The A* Search algorithm was successfully implemented using Python 3. The shortest path from the start node to the goal node was found using cost and heuristic values.
+
+
+
+
